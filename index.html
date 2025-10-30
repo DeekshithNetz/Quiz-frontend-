@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard | Tech Quiz</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Animated gradient background */
+.gradient-bg {
+  background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Glass morphism effect */
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* Floating animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Pulse animation */
+@keyframes pulse-scale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.pulse-scale {
+  animation: pulse-scale 2s ease-in-out infinite;
+}
+
+/* Shimmer effect */
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  background-size: 1000px 100%;
+  animation: shimmer 3s infinite;
+}
+
+/* Custom scrollbar for modal */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+}
+
+/* Particle background */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+@keyframes float-particle {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(50px);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4 overflow-hidden relative">
+
+<!-- Floating particles -->
+<div id="particles"></div>
+
+<div class="relative z-10 w-full max-w-2xl">
+  <!-- Main Card -->
+  <div class="glass rounded-3xl p-8 md:p-12 transform hover:scale-[1.02] transition-all duration-300">
+    
+    <!-- Header Section -->
+    <div class="text-center mb-8">
+      <div class="inline-block mb-6 float-animation">
+        <div class="relative">
+          <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full blur-2xl opacity-60"></div>
+          <svg class="relative w-24 h-24 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </div>
+      </div>
+      
+      <h1 class="text-4xl md:text-5xl font-bold text-white mb-3">
+        Welcome Back! 👋
+      </h1>
+      
+      <div class="inline-block bg-white bg-opacity-20 rounded-full px-6 py-2 mb-2">
+        <p class="text-xl text-white font-semibold">
+          Team: <span id="team" class="text-yellow-300"></span>
+        </p>
+      </div>
+      
+      <p class="text-white text-opacity-90 text-lg mt-2">
+        Ready to test your tech knowledge?
+      </p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-3 gap-4 mb-8">
+      <div class="glass rounded-2xl p-4 text-center group hover:bg-white hover:bg-opacity-20 transition-all duration-300">
+        <div class="text-3xl mb-2">📝</div>
+        <div class="text-2xl font-bold text-white">30</div>
+        <div class="text-sm text-white text-opacity-80">Questions</div>
+      </div>
+      
+      <div class="glass rounded-2xl p-4 text-center group hover:bg-white hover:bg-opacity-20 transition-all duration-300">
+        <div class="text-3xl mb-2">⏱️</div>
+        <div class="text-2xl font-bold text-white">15</div>
+        <div class="text-sm text-white text-opacity-80">Minutes</div>
+      </div>
+      
+      <div class="glass rounded-2xl p-4 text-center group hover:bg-white hover:bg-opacity-20 transition-all duration-300">
+        <div class="text-3xl mb-2">🏆</div>
+        <div class="text-2xl font-bold text-white">30</div>
+        <div class="text-sm text-white text-opacity-80">Points</div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="space-y-4">
+      <button 
+        onclick="startQuiz()"
+        class="w-full bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white font-bold py-5 rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-200 flex items-center justify-center gap-3 group relative overflow-hidden">
+        <div class="shimmer absolute inset-0"></div>
+        <svg class="w-6 h-6 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+        </svg>
+        <span class="text-xl relative z-10">Start Quiz</span>
+        <svg class="w-6 h-6 transform group-hover:translate-x-2 transition-transform relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+        </svg>
+      </button>
+
+      <button 
+        onclick="showRules()"
+        class="w-full bg-gradient-to-r from-blue-400 to-indigo-500 hover:from-blue-500 hover:to-indigo-600 text-white font-bold py-5 rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-200 flex items-center justify-center gap-3 group">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <span class="text-xl">View Rules</span>
+      </button>
+
+      <button 
+        onclick="changeTeam()"
+        class="w-full bg-white bg-opacity-10 hover:bg-opacity-20 text-white font-semibold py-3 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+        </svg>
+        <span>Change Team</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center mt-8 text-white text-opacity-80">
+    <p class="text-sm">
+      Created with <span class="text-red-400 pulse-scale inline-block">❤️</span> by Final BCA Batch 2022-25
+    </p>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div id="rulesModal" class="hidden fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="glass rounded-3xl p-8 max-w-md w-full max-h-[80vh] overflow-y-auto custom-scrollbar transform scale-95 opacity-0 transition-all duration-300" id="modalContent">
+    
+    <!-- Modal Header -->
+    <div class="text-center mb-6">
+      <div class="inline-block bg-blue-500 bg-opacity-30 rounded-full p-4 mb-4">
+        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+      </div>
+      <h3 class="text-3xl font-bold text-white mb-2">Quiz Rules 📜</h3>
+      <p class="text-white text-opacity-80">Please read carefully before starting</p>
+    </div>
+
+    <!-- Rules List -->
+    <div class="space-y-4 mb-6">
+      <div class="bg-white bg-opacity-10 rounded-xl p-4 flex items-start gap-3">
+        <div class="bg-purple-500 bg-opacity-30 rounded-lg p-2 flex-shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-white font-semibold mb-1">Time Limit</p>
+          <p class="text-white text-opacity-80 text-sm">You have <strong>15 minutes</strong> to complete the quiz</p>
+        </div>
+      </div>
+
+      <div class="bg-white bg-opacity-10 rounded-xl p-4 flex items-start gap-3">
+        <div class="bg-blue-500 bg-opacity-30 rounded-lg p-2 flex-shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-white font-semibold mb-1">Total Questions</p>
+          <p class="text-white text-opacity-80 text-sm"><strong>5 questions</strong> covering tech and coding topics</p>
+        </div>
+      </div>
+
+      <div class="bg-white bg-opacity-10 rounded-xl p-4 flex items-start gap-3">
+        <div class="bg-green-500 bg-opacity-30 rounded-lg p-2 flex-shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-white font-semibold mb-1">Navigation</p>
+          <p class="text-white text-opacity-80 text-sm">Answer questions to proceed. Jump between answered questions anytime</p>
+        </div>
+      </div>
+
+      <div class="bg-white bg-opacity-10 rounded-xl p-4 flex items-start gap-3">
+        <div class="bg-red-500 bg-opacity-30 rounded-lg p-2 flex-shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="text-white font-semibold mb-1">Final Submission</p>
+          <p class="text-white text-opacity-80 text-sm">Once submitted, answers <strong>cannot be changed</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Close Button -->
+    <button 
+      onclick="hideRules()"
+      class="w-full bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white font-bold py-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+      Close
+    </button>
+  </div>
+</div>
+
+<script>
+    
+// Team validation
+const team = localStorage.getItem("teamName");
+if (!team) window.location.href = "register.html";
+document.getElementById("team").innerText = team;
+
+// Create floating particles
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    particle.style.width = Math.random() * 10 + 5 + 'px';
+    particle.style.height = particle.style.width;
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.background = `rgba(255, 255, 255, ${Math.random() * 0.3 + 0.1})`;
+    particle.style.animation = `float-particle ${Math.random() * 10 + 10}s linear infinite`;
+    particle.style.animationDelay = Math.random() * 5 + 's';
+    container.appendChild(particle);
+  }
+}
+
+createParticles();
+
+function startQuiz() {  
+  Swal.fire({
+    title: "Ready to Begin? 🚀",
+    html: "Your quiz timer will start immediately.<br>Make sure you're ready!",
+    icon: "info",
+    showCancelButton: true,
+    confirmButtonColor: "#10b981",
+    cancelButtonColor: "#ef4444",
+    confirmButtonText: "Start Quiz Now",
+    cancelButtonText: "Not Yet",
+    background: 'rgba(255, 255, 255, 0.95)',
+    backdrop: 'rgba(0, 0, 0, 0.6)',
+    customClass: {
+      popup: 'rounded-3xl shadow-2xl',
+      confirmButton: 'rounded-xl px-6 py-3 font-bold',
+      cancelButton: 'rounded-xl px-6 py-3 font-bold'
+    }
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = "quiz.html";  
+    }
+  });
+}
+
+function showRules() {
+  const modal = document.getElementById('rulesModal');
+  const content = document.getElementById('modalContent');
+  
+  modal.classList.remove('hidden');
+  setTimeout(() => {
+    content.style.transform = 'scale(1)';
+    content.style.opacity = '1';
+  }, 10);
+}
+
+function hideRules() {
+  const modal = document.getElementById('rulesModal');
+  const content = document.getElementById('modalContent');
+  
+  content.style.transform = 'scale(0.95)';
+  content.style.opacity = '0';
+  
+  setTimeout(() => {
+    modal.classList.add('hidden');
+  }, 300);
+}
+
+function changeTeam() {
+  Swal.fire({
+    title: "Change Team?",
+    text: "This will reset your progress and take you back to registration.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#3b82f6",
+    cancelButtonColor: "#6b7280",
+    confirmButtonText: "Yes, Change Team",
+    cancelButtonText: "Cancel",
+    background: 'rgba(255, 255, 255, 0.95)',
+    backdrop: 'rgba(0, 0, 0, 0.6)',
+    customClass: {
+      popup: 'rounded-3xl shadow-2xl',
+      confirmButton: 'rounded-xl px-6 py-3 font-bold',
+      cancelButton: 'rounded-xl px-6 py-3 font-bold'
+    }
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = "register.html";
+    }
+  });
+}
+
+// Close modal on outside click
+document.getElementById('rulesModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    hideRules();
+  }
+});
+</script>
+
+</body>
+</html>
